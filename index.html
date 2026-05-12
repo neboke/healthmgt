@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="毎日の健康データを記録・可視化。体重・歩数・睡眠・水分補給を管理して、健康な生活をサポートします。">
+  <meta name="theme-color" content="#4F8EF7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="HealthTrack - 健康管理アプリ">
+  <meta property="og:description" content="体重・歩数・睡眠・水分を記録して健康をトラッキング">
+  <meta property="og:type" content="website">
+  <title>HealthTrack - 健康管理</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header-inner">
+        <div class="header-logo">
+          <span class="logo-icon">❤️</span>
+          <span class="logo-text">HealthTrack</span>
+        </div>
+        <div class="header-date" id="headerDate"></div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main" id="main">
+
+      <!-- ===== DASHBOARD VIEW ===== -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-content">
+          <!-- Greeting -->
+          <div class="greeting-card">
+            <p class="greeting-sub">今日も健康を記録しよう</p>
+            <h2 class="greeting-main" id="greetingText">こんにちは！</h2>
+          </div>
+
+          <!-- Today's Summary Cards -->
+          <div class="section-title">今日の記録</div>
+          <div class="metric-grid">
+            <div class="metric-card" data-metric="weight" onclick="openLog('weight')">
+              <div class="metric-icon">⚖️</div>
+              <div class="metric-info">
+                <div class="metric-label">体重</div>
+                <div class="metric-value" id="today-weight">-- kg</div>
+              </div>
+              <div class="metric-trend" id="trend-weight"></div>
+              <div class="metric-add">+</div>
+            </div>
+            <div class="metric-card" data-metric="steps" onclick="openLog('steps')">
+              <div class="metric-icon">🚶</div>
+              <div class="metric-info">
+                <div class="metric-label">歩数</div>
+                <div class="metric-value" id="today-steps">-- 歩</div>
+              </div>
+              <div class="metric-trend" id="trend-steps"></div>
+              <div class="metric-add">+</div>
+            </div>
+            <div class="metric-card" data-metric="sleep" onclick="openLog('sleep')">
+              <div class="metric-icon">🌙</div>
+              <div class="metric-info">
+                <div class="metric-label">睡眠</div>
+                <div class="metric-value" id="today-sleep">-- 時間</div>
+              </div>
+              <div class="metric-trend" id="trend-sleep"></div>
+              <div class="metric-add">+</div>
+            </div>
+            <div class="metric-card" data-metric="water" onclick="openLog('water')">
+              <div class="metric-icon">💧</div>
+              <div class="metric-info">
+                <div class="metric-label">水分</div>
+                <div class="metric-value" id="today-water">-- ml</div>
+              </div>
+              <div class="metric-trend" id="trend-water"></div>
+              <div class="metric-add">+</div>
+            </div>
+          </div>
+
+          <!-- Goals Progress -->
+          <div class="section-title">目標達成率</div>
+          <div class="goals-card">
+            <div class="goal-item">
+              <div class="goal-header">
+                <span class="goal-icon">🚶</span>
+                <span class="goal-name">歩数目標</span>
+                <span class="goal-status" id="goal-steps-status">0 / 8,000 歩</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="goal-steps-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-item">
+              <div class="goal-header">
+                <span class="goal-icon">💧</span>
+                <span class="goal-name">水分目標</span>
+                <span class="goal-status" id="goal-water-status">0 / 2,000 ml</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill blue" id="goal-water-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-item">
+              <div class="goal-header">
+                <span class="goal-icon">🌙</span>
+                <span class="goal-name">睡眠目標</span>
+                <span class="goal-status" id="goal-sleep-status">0 / 7 時間</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill purple" id="goal-sleep-bar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Chart -->
+          <div class="section-title">週間トレンド</div>
+          <div class="chart-card">
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchChart('weight')">体重</button>
+              <button class="chart-tab" onclick="switchChart('steps')">歩数</button>
+              <button class="chart-tab" onclick="switchChart('sleep')">睡眠</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="weeklyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Streak -->
+          <div class="section-title">連続記録</div>
+          <div class="streak-card">
+            <div class="streak-flame">🔥</div>
+            <div class="streak-info">
+              <div class="streak-count" id="streakCount">0</div>
+              <div class="streak-label">日連続記録中！</div>
+            </div>
+            <div class="streak-message" id="streakMessage">今日も記録しよう</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== LOG VIEW ===== -->
+      <section class="view" id="view-log">
+        <div class="view-content">
+          <div class="section-title" style="margin-top: 0;">データを記録</div>
+
+          <!-- Weight -->
+          <div class="log-card" id="log-weight">
+            <div class="log-card-header">
+              <span class="log-icon">⚖️</span>
+              <span class="log-title">体重</span>
+              <span class="log-unit">kg</span>
+            </div>
+            <div class="log-input-group">
+              <button class="log-btn-minus" onclick="adjustValue('weightInput', -0.1)">−</button>
+              <input type="number" id="weightInput" class="log-input" placeholder="62.5" step="0.1" min="20" max="300">
+              <button class="log-btn-plus" onclick="adjustValue('weightInput', 0.1)">＋</button>
+            </div>
+            <button class="log-save-btn" onclick="saveMetric('weight')">記録する</button>
+          </div>
+
+          <!-- Steps -->
+          <div class="log-card" id="log-steps">
+            <div class="log-card-header">
+              <span class="log-icon">🚶</span>
+              <span class="log-title">歩数</span>
+              <span class="log-unit">歩</span>
+            </div>
+            <div class="log-input-group">
+              <button class="log-btn-minus" onclick="adjustValue('stepsInput', -500)">−</button>
+              <input type="number" id="stepsInput" class="log-input" placeholder="8000" step="100" min="0" max="100000">
+              <button class="log-btn-plus" onclick="adjustValue('stepsInput', 500)">＋</button>
+            </div>
+            <button class="log-save-btn" onclick="saveMetric('steps')">記録する</button>
+          </div>
+
+          <!-- Sleep -->
+          <div class="log-card" id="log-sleep">
+            <div class="log-card-header">
+              <span class="log-icon">🌙</span>
+              <span class="log-title">睡眠時間</span>
+              <span class="log-unit">時間</span>
+            </div>
+            <div class="log-input-group">
+              <button class="log-btn-minus" onclick="adjustValue('sleepInput', -0.5)">−</button>
+              <input type="number" id="sleepInput" class="log-input" placeholder="7" step="0.5" min="0" max="24">
+              <button class="log-btn-plus" onclick="adjustValue('sleepInput', 0.5)">＋</button>
+            </div>
+            <button class="log-save-btn" onclick="saveMetric('sleep')">記録する</button>
+          </div>
+
+          <!-- Water -->
+          <div class="log-card" id="log-water">
+            <div class="log-card-header">
+              <span class="log-icon">💧</span>
+              <span class="log-title">水分摂取量</span>
+              <span class="log-unit">ml</span>
+            </div>
+            <div class="quick-water-btns">
+              <button class="quick-water-btn" onclick="addWater(150)">コップ<br>150ml</button>
+              <button class="quick-water-btn" onclick="addWater(200)">コップ<br>200ml</button>
+              <button class="quick-water-btn" onclick="addWater(350)">ペット<br>350ml</button>
+              <button class="quick-water-btn" onclick="addWater(500)">ペット<br>500ml</button>
+            </div>
+            <div class="log-input-group">
+              <button class="log-btn-minus" onclick="adjustValue('waterInput', -100)">−</button>
+              <input type="number" id="waterInput" class="log-input" placeholder="0" step="50" min="0" max="10000">
+              <button class="log-btn-plus" onclick="adjustValue('waterInput', 100)">＋</button>
+            </div>
+            <button class="log-save-btn" onclick="saveMetric('water')">記録する</button>
+          </div>
+
+          <!-- Memo -->
+          <div class="log-card">
+            <div class="log-card-header">
+              <span class="log-icon">📝</span>
+              <span class="log-title">メモ</span>
+            </div>
+            <textarea id="memoInput" class="log-memo" placeholder="今日の体調、食事、運動など自由に記録..."></textarea>
+            <button class="log-save-btn" onclick="saveMemo()">メモを保存</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HISTORY VIEW ===== -->
+      <section class="view" id="view-history">
+        <div class="view-content">
+          <div class="section-title" style="margin-top: 0;">記録履歴</div>
+
+          <!-- History Chart -->
+          <div class="chart-card">
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchHistoryChart('weight')">体重</button>
+              <button class="chart-tab" onclick="switchHistoryChart('steps')">歩数</button>
+              <button class="chart-tab" onclick="switchHistoryChart('sleep')">睡眠</button>
+              <button class="chart-tab" onclick="switchHistoryChart('water')">水分</button>
+            </div>
+            <div class="chart-container">
+              <canvas id="historyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Stats Summary -->
+          <div class="section-title">統計サマリー</div>
+          <div class="stats-grid" id="statsGrid">
+            <!-- dynamically populated -->
+          </div>
+
+          <!-- History List -->
+          <div class="section-title">日別記録</div>
+          <div class="history-list" id="historyList">
+            <!-- dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== GOALS VIEW ===== -->
+      <section class="view" id="view-goals">
+        <div class="view-content">
+          <div class="section-title" style="margin-top: 0;">目標設定</div>
+
+          <div class="goals-form-card">
+            <div class="goals-form-item">
+              <label class="goals-form-label">
+                <span class="goals-form-icon">🚶</span> 1日の歩数目標
+              </label>
+              <div class="goals-form-input-group">
+                <input type="number" id="goalSteps" class="goals-input" placeholder="8000" min="1000" max="50000" step="500">
+                <span class="goals-input-unit">歩</span>
+              </div>
+            </div>
+            <div class="goals-form-item">
+              <label class="goals-form-label">
+                <span class="goals-form-icon">💧</span> 1日の水分目標
+              </label>
+              <div class="goals-form-input-group">
+                <input type="number" id="goalWater" class="goals-input" placeholder="2000" min="500" max="5000" step="100">
+                <span class="goals-input-unit">ml</span>
+              </div>
+            </div>
+            <div class="goals-form-item">
+              <label class="goals-form-label">
+                <span class="goals-form-icon">🌙</span> 睡眠目標
+              </label>
+              <div class="goals-form-input-group">
+                <input type="number" id="goalSleep" class="goals-input" placeholder="7" min="4" max="12" step="0.5">
+                <span class="goals-input-unit">時間</span>
+              </div>
+            </div>
+            <div class="goals-form-item">
+              <label class="goals-form-label">
+                <span class="goals-form-icon">⚖️</span> 目標体重
+              </label>
+              <div class="goals-form-input-group">
+                <input type="number" id="goalWeight" class="goals-input" placeholder="60" min="30" max="200" step="0.5">
+                <span class="goals-input-unit">kg</span>
+              </div>
+            </div>
+            <button class="save-goals-btn" onclick="saveGoals()">目標を保存</button>
+          </div>
+
+          <!-- Achievement Badges -->
+          <div class="section-title">獲得バッジ</div>
+          <div class="badges-grid" id="badgesGrid">
+            <!-- dynamically populated -->
+          </div>
+
+          <!-- Data Management -->
+          <div class="section-title">データ管理</div>
+          <div class="data-mgmt-card">
+            <button class="data-btn export-btn" onclick="exportData()">📥 データをエクスポート</button>
+            <button class="data-btn import-btn" onclick="document.getElementById('importFile').click()">📤 データをインポート</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            <button class="data-btn danger-btn" onclick="clearAllData()">🗑️ データを削除</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchView('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">ホーム</span>
+      </button>
+      <button class="nav-item" onclick="switchView('log')" id="nav-log">
+        <span class="nav-icon">➕</span>
+        <span class="nav-label">記録</span>
+      </button>
+      <button class="nav-item" onclick="switchView('history')" id="nav-history">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">履歴</span>
+      </button>
+      <button class="nav-item" onclick="switchView('goals')" id="nav-goals">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">目標</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Log Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" id="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle"></span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
